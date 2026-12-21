@@ -2,7 +2,7 @@
 
 Biblioteca Java para enviar correos HTML mediante SMTP o Microsoft Graph, validar los datos del mensaje y construir notificaciones de error. La aplicación consumidora proporciona la configuración del transporte y la implementación de logging.
 
-**Artefacto Maven:** `local.jarios:email-helper:6.4.0`
+**Artefacto Maven:** `local.jarios:email-helper:6.5.0`
 
 **Repositorio:** [contratacionmalaga/email_helper](https://github.com/contratacionmalaga/email_helper)
 
@@ -10,17 +10,18 @@ Biblioteca Java para enviar correos HTML mediante SMTP o Microsoft Graph, valida
 
 | Característica | Configuración |
 |---|---|
-| Versión | **6.4.0** |
+| Versión | **6.5.0** |
 | Tipo de artefacto | Biblioteca `jar` |
-| Parent Maven | `local.jarios:jarios-parent:1.0.15` |
+| Parent Maven | `local.jarios:jarios-parent:2.0.0` |
 | Java de referencia y compilación | **21** |
-| Maven mínimo y distribuido mediante Wrapper | **3.9.16** |
+| Maven mínimo | **3.10.0** |
+| Maven distribuido mediante Wrapper | **3.10.3** |
 | Maven Wrapper | **3.3.4** |
 | Contenido de los mensajes | HTML, UTF-8 |
 | Publicación | GitHub Packages |
-| Revisión de dependencias y herramientas | 26 de septiembre de 2026 |
+| Revisión de dependencias y herramientas | 21 de diciembre de 2026 |
 
-Esta versión incorpora `GraphEmailService` para el envío con Microsoft 365. Requiere Java 21 y usa el parent 1.0.15 para gestionar las herramientas y las dependencias de SMTP y pruebas. Las versiones de Microsoft Graph y Azure Identity se declaran en el POM de esta biblioteca.
+La [versión 6.5.0](docs/releases/6.5.0.md) actualiza Microsoft Graph, Azure Identity y sus dependencias transitivas. Adopta `jarios-parent:2.0.0` y mantiene Java 21, la API de envío y la configuración de SMTP y Microsoft 365.
 
 ## Alcance y funcionamiento
 
@@ -36,7 +37,7 @@ Es una biblioteca para integrar en aplicaciones Java. La API `EmailData` no inco
 
 ## Requisitos e integración Maven
 
-Se requiere Java 21 o superior y acceso al transporte elegido. Para compilar se necesita un JDK y Maven 3.9.16 o superior. El Wrapper incluido proporciona Maven.
+Se requiere Java 21 o superior y acceso al transporte elegido. Para compilar se necesita un JDK y Maven 3.10.0 o superior. El Wrapper incluido proporciona Maven.
 
 Declare la dependencia en el POM de la aplicación consumidora:
 
@@ -44,11 +45,11 @@ Declare la dependencia en el POM de la aplicación consumidora:
 <dependency>
   <groupId>local.jarios</groupId>
   <artifactId>email-helper</artifactId>
-  <version>6.4.0</version>
+  <version>6.5.0</version>
 </dependency>
 ```
 
-Puede omitir la versión si su parent ya gestiona la versión deseada. Con `jarios-parent:1.0.15`, declare `6.4.0` explícitamente.
+Si el proyecto consumidor hereda de `jarios-parent:2.0.0`, declare la versión `6.5.0` explícitamente. Ese parent gestiona `email-helper` 6.4.0 por defecto.
 
 ### Acceso a GitHub Packages
 
@@ -233,14 +234,16 @@ Mantenga las credenciales en la configuración protegida de la aplicación, fuer
 
 ## Dependencias
 
-Versiones gestionadas por `jarios-parent:1.0.15`:
+El [POM](pom.xml) declara Microsoft Graph 6.76.0 y Azure Identity 1.19.1. Para las dependencias transitivas de Graph, fija Okio 3.18.2 y utiliza los BOM de Kotlin 2.5.0 y OpenTelemetry 1.69.1. Al actualizar Graph, comprueba con `./mvnw dependency:tree` si todavía hace falta gestionar estas versiones.
+
+El resto de las dependencias directas hereda las versiones de `jarios-parent:2.0.0`, salvo Logback, que se actualiza en el POM de esta biblioteca.
 
 | Dependencia | Versión | Ámbito | Finalidad |
 |---|---|---|---|
 | `org.slf4j:slf4j-api` | 2.0.20 | `compile` | API de logging. |
 | `com.sun.mail:jakarta.mail` | 2.0.2 | `compile` | API y transporte de correo. |
 | `org.projectlombok:lombok` | 1.18.48 | `provided` | Generación de código durante la compilación. |
-| `ch.qos.logback:logback-classic` | 1.6.4 | `test` | Logging de las pruebas. |
+| `ch.qos.logback:logback-classic` | 1.6.10 | `test` | Logging de las pruebas. |
 | `org.junit.jupiter:junit-jupiter` | 6.1.3 | `test` | Pruebas unitarias. |
 | `org.assertj:assertj-core` | 3.27.7 | `test` | Aserciones. |
 
@@ -260,30 +263,32 @@ Desde la raíz del repositorio y con `JAVA_HOME` apuntando al JDK:
 
 En Linux y macOS puede ser necesario ejecutar `chmod +x mvnw`. El primer uso puede descargar Maven y las dependencias.
 
-El POM referencia `../jarios-parent/pom.xml`. Si el proyecto vecino declara otra versión, Maven resuelve **1.0.15** desde el repositorio local o remoto; no adopta automáticamente el parent vecino.
+El POM referencia `../jarios-parent/pom.xml`. Si el proyecto vecino falta o declara otra versión, Maven resuelve **2.0.0** desde el repositorio local o remoto.
 
-La construcción genera `target/email-helper-6.4.0.jar`. El POM actual no vincula la generación de JAR de fuentes ni de Javadoc al ciclo de construcción.
+La construcción genera `target/email-helper-6.5.0.jar`. El POM actual no vincula la generación de JAR de fuentes ni de Javadoc al ciclo de construcción.
 
-Las 19 pruebas actuales cubren validación, construcción del mensaje, delegación del envío, propagación de errores, notificaciones y helpers HTML. Utilizan transportes simulados: no verifican la conectividad ni la entrega real en un servidor SMTP.
+Las 20 pruebas actuales cubren validación, construcción del mensaje, delegación del envío, propagación de errores, notificaciones y helpers HTML. Utilizan transportes simulados y no verifican la entrega real por SMTP o Microsoft Graph.
 
 ### Herramientas de construcción y calidad
 
 | Herramienta | Versión | Procedencia |
 |---|---|---|
-| Maven Enforcer Plugin | 3.6.3 | Parent |
+| Maven Enforcer Plugin | 3.7.0 | Parent |
 | Maven Compiler Plugin | 3.16.0 | Parent |
-| Maven Surefire Plugin | 3.6.0 | Parent |
+| Maven Surefire Plugin | 3.7.0 | POM local |
 | Maven Clean Plugin | 3.5.0 | Parent |
 | Maven JAR Plugin | 3.5.1 | Parent |
-| Versions Maven Plugin | 2.22.0 | Parent |
-| Spotless Maven Plugin | 3.10.3 | Parent |
+| Versions Maven Plugin | 2.26.0 | POM local |
+| Spotless Maven Plugin | 3.12.0 | Parent |
 | Google Java Format | 1.36.1 | Parent |
 | Maven Checkstyle Plugin | 3.6.0 | Parent |
-| Checkstyle | 14.1.0 | Parent |
-| SpotBugs Maven Plugin | 4.10.4.1 | Parent |
-| OWASP Dependency-Check | 13.0.0 | Parent |
+| Checkstyle | 14.5.0 | POM local |
+| SpotBugs Maven Plugin | 4.10.5.0 | Parent |
+| OWASP Dependency-Check | 13.1.0 | POM local |
 
 El perfil `quality` ejecuta Spotless, Checkstyle y SpotBugs en `verify`. Checkstyle utiliza las reglas locales de [`src/checkstyle/checkstyle.xml`](src/checkstyle/checkstyle.xml). OWASP se ejecuta por separado, mediante `org.owasp:dependency-check-maven:check`, y utiliza `NVD_API_KEY` si está configurada.
+
+Dependency-Check detiene la compilación si detecta un CVSS de 8,0 o superior. Las [excepciones por falsos positivos](src/owasp/suppressions.xml) identifican cada paquete, versión y CVE e incluyen enlaces a los avisos. Al cambiar una versión, revisa el nuevo informe antes de actualizar la excepción.
 
 ## Automatización y publicación
 
@@ -294,7 +299,7 @@ El perfil `quality` ejecuta Spotless, Checkstyle y SpotBugs en `verify`. Checkst
 | [`Dependency Check`](.github/workflows/dependency-check.yml) | Lunes a las 04:10 UTC; manual | Análisis OWASP y conservación del informe. |
 | [`Release Package`](.github/workflows/release-package.yml) | Tags `v*`; manual con `release_tag` | Verificación, publicación Maven y GitHub Release. |
 
-Para publicar la 6.4.0, el tag **`v6.4.0` debe apuntar al commit cuyo POM declara `6.4.0`**. El workflow verifica esa coincidencia y también puede ejecutarse manualmente indicando un tag existente en `release_tag`.
+Para publicar la 6.5.0, el tag **`v6.5.0` debe apuntar al commit cuyo POM declara `6.5.0`**. El workflow verifica esa coincidencia y también puede ejecutarse manualmente indicando un tag existente en `release_tag`.
 
 La publicación ejecuta `clean verify`, después `deploy`, crea la GitHub Release y adjunta los JAR de `target/`. Requiere permisos de escritura sobre contenido y paquetes. La lectura de paquetes usa `PACKAGES_TOKEN` o el `GITHUB_TOKEN` configurado como alternativa, que debe tener acceso a los paquetes necesarios.
 
@@ -316,6 +321,7 @@ Dependabot revisa Maven semanalmente mediante [su configuración](.github/depend
 
 ## Documentación y mantenimiento
 
+- [Notas de la versión 6.5.0](docs/releases/6.5.0.md).
 - [Notas de la versión 6.4.0](docs/releases/6.4.0.md).
 - [Revisión de actualizaciones y validación de 6.2.0](docs/releases/6.2.0.md).
 - [Auditoría técnica de agosto de 2026](docs/auditorias/2026-08-12-auditoria-viva-proyecto.md).

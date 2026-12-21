@@ -4,11 +4,11 @@
   <parent>
     <groupId>local.jarios</groupId>
     <artifactId>jarios-parent</artifactId>
-    <version>1.0.15</version>
+    <version>2.0.0</version>
     <relativePath>../jarios-parent/pom.xml</relativePath>
   </parent>
   <artifactId>email-helper</artifactId>
-  <version>6.4.0</version>
+  <version>6.5.0</version>
   <packaging>jar</packaging>
   <name>email-helper</name>
   <description>Servicio de envío de emails para aplicaciones desarrolladas en Java</description>
@@ -28,16 +28,50 @@
       <url>https://maven.pkg.github.com/contratacionmalaga/email_helper</url>
     </snapshotRepository>
   </distributionManagement>
+  <properties>
+    <!-- Versiones estables posteriores a las gestionadas por jarios-parent 2.0.0. -->
+    <logback.version>1.6.10</logback.version>
+    <checkstyle.version>14.5.0</checkstyle.version>
+    <dependency.check.maven.version>13.1.0</dependency.check.maven.version>
+    <maven.surefire.plugin.version>3.7.0</maven.surefire.plugin.version>
+    <versions.maven.plugin.version>2.26.0</versions.maven.plugin.version>
+  </properties>
+  <dependencyManagement>
+    <dependencies>
+      <!-- Okio 3.6.0 aún depende del JAR kotlin-stdlib-common 1.9.10. -->
+      <dependency>
+        <groupId>com.squareup.okio</groupId>
+        <artifactId>okio</artifactId>
+        <version>3.18.2</version>
+      </dependency>
+      <!-- Alinea las bibliotecas de Kotlin que incorporan OkHttp y Okio. -->
+      <dependency>
+        <groupId>org.jetbrains.kotlin</groupId>
+        <artifactId>kotlin-bom</artifactId>
+        <version>2.5.0</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- Kiota 1.9.2 incorpora OpenTelemetry 1.60.1, afectado por GHSA-rcgg-9c38-7xpx. -->
+      <dependency>
+        <groupId>io.opentelemetry</groupId>
+        <artifactId>opentelemetry-bom</artifactId>
+        <version>1.69.1</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
   <dependencies>
     <dependency>
       <groupId>com.microsoft.graph</groupId>
       <artifactId>microsoft-graph</artifactId>
-      <version>6.74.0</version>
+      <version>6.76.0</version>
     </dependency>
     <dependency>
       <groupId>com.azure</groupId>
       <artifactId>azure-identity</artifactId>
-      <version>1.19.0</version>
+      <version>1.19.1</version>
     </dependency>
     <!-- SLF4J API (la librería solo "habla" SLF4J) -->
     <dependency>
@@ -74,33 +108,19 @@
   </dependencies>
   <build>
     <plugins>
+      <plugin>
+        <groupId>org.owasp</groupId>
+        <artifactId>dependency-check-maven</artifactId>
+        <configuration>
+          <suppressionFiles>
+            <suppressionFile>${project.basedir}/src/owasp/suppressions.xml</suppressionFile>
+          </suppressionFiles>
+        </configuration>
+      </plugin>
       <!-- versions.maven.plugin.version -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>versions-maven-plugin</artifactId>
-      </plugin>
-      <!-- Enforcer: Maven + Java -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-enforcer-plugin</artifactId>
-        <executions>
-          <execution>
-            <id>enforce</id>
-            <goals>
-              <goal>enforce</goal>
-            </goals>
-            <configuration>
-              <rules>
-                <requireMavenVersion>
-                  <version>${maven.minimum.version}</version>
-                </requireMavenVersion>
-                <requireJavaVersion>
-                  <version>${maven.compiler.release}</version>
-                </requireJavaVersion>
-              </rules>
-            </configuration>
-          </execution>
-        </executions>
       </plugin>
       <!-- Compiler -->
       <plugin>
