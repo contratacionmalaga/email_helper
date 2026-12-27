@@ -96,14 +96,13 @@ public final class GraphEmailService implements EmailService {
     try {
       var recipients =
           Arrays.stream(InternetAddress.parse(data.to()))
-              .map(
-                  address -> {
-                    EmailAddress email = new EmailAddress();
-                    email.setAddress(address.getAddress());
-                    Recipient recipient = new Recipient();
-                    recipient.setEmailAddress(email);
-                    return recipient;
-                  })
+              .map(address -> {
+                EmailAddress email = new EmailAddress();
+                email.setAddress(address.getAddress());
+                Recipient recipient = new Recipient();
+                recipient.setEmailAddress(email);
+                return recipient;
+              })
               .toList();
       if (recipients.isEmpty()) {
         throw new EmailException("El mensaje debe tener al menos un destinatario.");

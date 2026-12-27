@@ -19,9 +19,8 @@ class EmailRequestValidatorTest {
 
   @Test
   void shouldValidateCompleteEmailRequest() {
-    assertThatCode(
-            () ->
-                EmailRequestValidator.validarEmailRequest(validSmtpProperties(), validEmailData()))
+    assertThatCode(() ->
+            EmailRequestValidator.validarEmailRequest(validSmtpProperties(), validEmailData()))
         .doesNotThrowAnyException();
   }
 

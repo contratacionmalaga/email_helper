@@ -38,10 +38,8 @@ class ErrorNotificationServiceTest {
             "errors@example.com",
             "ops@example.com");
 
-    assertThatCode(
-            () ->
-                service.notifyError(
-                    new RuntimeException("boom"), "batch process", new Properties()))
+    assertThatCode(() ->
+            service.notifyError(new RuntimeException("boom"), "batch process", new Properties()))
         .doesNotThrowAnyException();
   }
 

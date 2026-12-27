@@ -53,10 +53,9 @@ class EmailServiceImplTest {
   void shouldPropagateDomainExceptionFromSender() {
     EmailException failure = new EmailException("SMTP down");
     EmailService service =
-        new EmailServiceImpl(
-            (session, message) -> {
-              throw failure;
-            });
+        new EmailServiceImpl((session, message) -> {
+          throw failure;
+        });
 
     assertThatThrownBy(() -> service.sendEmail(validSmtpProperties(), validEmailData()))
         .isSameAs(failure);
@@ -66,10 +65,9 @@ class EmailServiceImplTest {
   void shouldWrapUnexpectedRuntimeExceptionFromSender() {
     RuntimeException failure = new RuntimeException("boom");
     EmailService service =
-        new EmailServiceImpl(
-            (session, message) -> {
-              throw failure;
-            });
+        new EmailServiceImpl((session, message) -> {
+          throw failure;
+        });
 
     assertThatThrownBy(() -> service.sendEmail(validSmtpProperties(), validEmailData()))
         .isInstanceOf(EmailException.class)
