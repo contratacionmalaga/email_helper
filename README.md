@@ -2,7 +2,7 @@
 
 Biblioteca Java para enviar correos HTML mediante SMTP o Microsoft Graph, validar los datos del mensaje y construir notificaciones de error. La aplicación consumidora proporciona la configuración del transporte y la implementación de logging.
 
-**Artefacto Maven:** `local.jarios:email-helper:6.6.2`
+**Artefacto Maven:** `local.jarios:email-helper:6.6.3`
 
 **Repositorio:** [contratacionmalaga/email_helper](https://github.com/contratacionmalaga/email_helper)
 
@@ -10,9 +10,9 @@ Biblioteca Java para enviar correos HTML mediante SMTP o Microsoft Graph, valida
 
 | Característica | Configuración |
 |---|---|
-| Versión | **6.6.2** |
+| Versión | **6.6.3** |
 | Tipo de artefacto | Biblioteca `jar` |
-| Parent Maven | `local.jarios:jarios-parent:3.1.0` |
+| Parent Maven | `local.jarios:jarios-parent:3.1.1` |
 | Java de referencia y compilación | **21** |
 | Maven mínimo | **3.10.0** |
 | Maven distribuido mediante Wrapper | **3.10.3** |
@@ -21,7 +21,7 @@ Biblioteca Java para enviar correos HTML mediante SMTP o Microsoft Graph, valida
 | Publicación | GitHub Packages |
 | Revisión de dependencias y herramientas | 27 de diciembre de 2026 |
 
-La [versión 6.6.2](docs/releases/6.6.2.md) adopta `jarios-parent:3.1.0` con Google Java Format 2.0.0. Se mantienen Java 21 y la API pública. Se conserva la configuración de SMTP y Microsoft 365.
+La [versión 6.6.3](docs/releases/6.6.3.md) adopta `jarios-parent:3.1.1` con Google Java Format 2.0.0. Se mantienen Java 21 y la API pública. Se conserva la configuración de SMTP y Microsoft 365.
 
 ## Alcance y funcionamiento
 
@@ -45,11 +45,11 @@ Declare la dependencia en el POM de la aplicación consumidora:
 <dependency>
   <groupId>local.jarios</groupId>
   <artifactId>email-helper</artifactId>
-  <version>6.6.2</version>
+  <version>6.6.3</version>
 </dependency>
 ```
 
-Con `jarios-parent:3.1.0`, declare la versión de `email-helper` en la dependencia o en el `dependencyManagement` de la aplicación.
+Con `jarios-parent:3.1.1`, declare la versión de `email-helper` en la dependencia o en el `dependencyManagement` de la aplicación.
 
 ### Acceso a GitHub Packages
 
@@ -234,9 +234,9 @@ Mantenga las credenciales en la configuración protegida de la aplicación, fuer
 
 ## Dependencias
 
-El [POM](pom.xml) declara Microsoft Graph 6.76.0 y Azure Identity 1.19.1. Para las dependencias transitivas de Graph, fija Okio 3.18.2 y utiliza los BOM de Kotlin 2.5.0 y OpenTelemetry 1.69.1. Al actualizar Graph, comprueba con `./mvnw dependency:tree` si todavía hace falta gestionar estas versiones.
+El [POM](pom.xml) declara Microsoft Graph 6.76.0 y Azure Identity 1.19.1. Para las dependencias transitivas de Graph, hereda Okio 3.19.0 del padre y utiliza los BOM de Kotlin 2.5.0 y OpenTelemetry 1.69.1. Al actualizar Graph, comprueba con `./mvnw dependency:tree` si todavía hace falta gestionar estas versiones.
 
-El resto de las dependencias directas hereda las versiones de `jarios-parent:3.1.0`.
+El resto de las dependencias directas hereda las versiones de `jarios-parent:3.1.1`.
 
 | Dependencia | Versión | Ámbito | Finalidad |
 |---|---|---|---|
@@ -263,9 +263,9 @@ Desde la raíz del repositorio y con `JAVA_HOME` apuntando al JDK:
 
 En Linux y macOS puede ser necesario ejecutar `chmod +x mvnw`. El primer uso puede descargar Maven y las dependencias.
 
-El POM referencia `../jarios-parent/pom.xml`. Si el proyecto vecino falta o declara otra versión, Maven resuelve **3.1.0** desde el repositorio local o remoto.
+El POM referencia `../jarios-parent/pom.xml`. Si el proyecto vecino falta o declara otra versión, Maven resuelve **3.1.1** desde el repositorio local o remoto.
 
-La construcción genera `target/email-helper-6.6.2.jar`. El POM actual no vincula la generación de JAR de fuentes ni de Javadoc al ciclo de construcción.
+La construcción genera `target/email-helper-6.6.3.jar`. El POM actual no vincula la generación de JAR de fuentes ni de Javadoc al ciclo de construcción.
 
 Las 20 pruebas actuales cubren validación, construcción del mensaje, delegación del envío, propagación de errores, notificaciones y helpers HTML. Utilizan transportes simulados y no verifican la entrega real por SMTP o Microsoft Graph.
 
@@ -273,7 +273,7 @@ Las 20 pruebas actuales cubren validación, construcción del mensaje, delegaci�
 
 | Herramienta | Versión | Procedencia |
 |---|---|---|
-| Maven Enforcer Plugin | 3.7.0 | Parent |
+| Maven Enforcer Plugin | 3.8.0 | Parent |
 | Maven Compiler Plugin | 3.16.0 | Parent |
 | Maven Surefire Plugin | 3.7.0 | Parent |
 | Maven Clean Plugin | 3.5.0 | Parent |
@@ -299,7 +299,7 @@ Dependency-Check detiene la compilación si detecta un CVSS de 8,0 o superior. L
 | [`Dependency Check`](.github/workflows/dependency-check.yml) | Lunes a las 04:10 UTC; manual | Análisis OWASP y conservación del informe. |
 | [`Release Package`](.github/workflows/release-package.yml) | Tags `v*`; manual con `release_tag` | Verificación, publicación Maven y GitHub Release. |
 
-Para publicar la 6.6.2, el tag **`v6.6.2` debe apuntar al commit cuyo POM declara `6.6.2`**. El workflow verifica esa coincidencia y también puede ejecutarse manualmente indicando un tag existente en `release_tag`.
+Para publicar la 6.6.3, el tag **`v6.6.3` debe apuntar al commit cuyo POM declara `6.6.3`**. El workflow verifica esa coincidencia y también puede ejecutarse manualmente indicando un tag existente en `release_tag`.
 
 La publicación ejecuta `clean verify`, después `deploy`, crea la GitHub Release y adjunta los JAR de `target/`. Requiere permisos de escritura sobre contenido y paquetes. La lectura de paquetes usa `PACKAGES_TOKEN` o el `GITHUB_TOKEN` configurado como alternativa, que debe tener acceso a los paquetes necesarios.
 
@@ -321,7 +321,7 @@ Dependabot revisa Maven semanalmente mediante [su configuración](.github/depend
 
 ## Documentación y mantenimiento
 
-- [Notas de la versión 6.6.2](docs/releases/6.6.2.md).
+- [Notas de la versión 6.6.3](docs/releases/6.6.3.md).
 - [Notas de la versión 6.6.1](docs/releases/6.6.1.md).
 - [Notas de la versión 6.5.0](docs/releases/6.5.0.md).
 - [Notas de la versión 6.4.0](docs/releases/6.4.0.md).
